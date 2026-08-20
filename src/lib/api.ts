@@ -14,7 +14,6 @@ function getBackendUrl() {
   return backendUrl.replace(/\/$/, "");
 }
 
-
 export async function apiFetch(path: `/${string}`, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
   const token = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
@@ -26,7 +25,6 @@ export async function apiFetch(path: `/${string}`, init: RequestInit = {}) {
   return fetch(`${getBackendUrl()}${path}`, {
     ...init,
     headers,
-    cache: "no-store",
   });
 }
 

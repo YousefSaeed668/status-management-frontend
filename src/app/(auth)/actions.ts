@@ -88,7 +88,7 @@ async function readJson(response: Response): Promise<unknown> {
 
 async function authenticate(
   endpoint: "/auth/register" | "/auth/login",
-  input: Pick<LoginInputType, "email" | "password">,
+  input: LoginInputType,
 ): Promise<AuthActionState> {
   let response: Response;
 

@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import {
   Activity,
@@ -14,9 +15,13 @@ import {
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const cookieStore = await cookies();
+  const hasToken = Boolean(cookieStore.get("access_token")?.value);
+
   return (
     <div className="min-h-dvh bg-slate-50 text-slate-950">
       <Header maxWidthClassName="max-w-6xl" />
@@ -42,20 +47,28 @@ export default function HomePage() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Link
-              href="/register"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-slate-950 px-5 text-sm font-medium text-white shadow-xs transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2"
-            >
-              <UserPlus className="h-4 w-4" />
-              Get Started
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            {!hasToken && (
+              <Link
+                href="/register"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-slate-950 px-5 text-sm font-medium text-white shadow-xs transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2"
+              >
+                <UserPlus className="h-4 w-4" />
+                Get Started
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
 
             <Link
               href="/dashboard"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-5 text-sm font-medium text-slate-950 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2"
+              className={`inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2 ${
+                hasToken
+                  ? "bg-slate-950 text-white shadow-xs hover:bg-slate-800"
+                  : "border border-slate-300 bg-white text-slate-950 hover:bg-slate-50"
+              }`}
             >
-              <LayoutDashboard className="h-4 w-4 text-slate-600" />
+              <LayoutDashboard
+                className={`h-4 w-4 ${hasToken ? "text-white" : "text-slate-600"}`}
+              />
               Open Dashboard
             </Link>
           </div>
@@ -140,7 +153,10 @@ export default function HomePage() {
             <div className="mt-6 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
               <div className="flex items-center gap-2">
                 <Radio className="h-4 w-4 text-slate-500" />
-                <span>Automated continuous loop: Pending → Accepted → Blocked → Pending</span>
+                <span>
+                  Automated continuous loop: Pending → Accepted → Blocked →
+                  Pending
+                </span>
               </div>
               <div className="flex items-center gap-1.5 font-medium text-slate-950">
                 <Pause className="h-3.5 w-3.5 text-slate-600" />
@@ -168,7 +184,7 @@ export default function HomePage() {
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-6 transition hover:border-slate-300 hover:bg-slate-50">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-950 shadow-2xs">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-950 shadow-2xs">
                 <RefreshCw className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-slate-950">
@@ -181,7 +197,7 @@ export default function HomePage() {
             </div>
 
             <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-6 transition hover:border-slate-300 hover:bg-slate-50">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-950 shadow-2xs">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-950 shadow-2xs">
                 <Radio className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-slate-950">
@@ -194,20 +210,20 @@ export default function HomePage() {
             </div>
 
             <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-6 transition hover:border-slate-300 hover:bg-slate-50">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-950 shadow-2xs">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-950 shadow-2xs">
                 <Play className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-slate-950">
                 Pause & Resume Controls
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Need to hold a specific state? Pause the automatic scheduler at any
-                time, and resume when ready.
+                Need to hold a specific state? Pause the automatic scheduler at
+                any time, and resume when ready.
               </p>
             </div>
 
             <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-6 transition hover:border-slate-300 hover:bg-slate-50">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-950 shadow-2xs">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-950 shadow-2xs">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-slate-950">
@@ -220,20 +236,20 @@ export default function HomePage() {
             </div>
 
             <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-6 transition hover:border-slate-300 hover:bg-slate-50">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-950 shadow-2xs">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-950 shadow-2xs">
                 <Activity className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-slate-950">
                 Visual State Indicators
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Clean, color-coded badges and icons ensure you always know the exact
-                state of your service at a glance.
+                Clean, color-coded badges and icons ensure you always know the
+                exact state of your service at a glance.
               </p>
             </div>
 
             <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-6 transition hover:border-slate-300 hover:bg-slate-50">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-950 shadow-2xs">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-950 shadow-2xs">
                 <LayoutDashboard className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-slate-950">
@@ -248,66 +264,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
-          <div className="flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
-            <div className="space-y-2">
-              <h3 className="text-2xl font-bold text-slate-950">
-                Ready to manage your status service?
-              </h3>
-              <p className="max-w-xl text-sm leading-6 text-slate-600">
-                Sign in or register a new account to view live status events and
-                take control of the update scheduler.
-              </p>
+      {!hasToken && (
+        <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
+            <div className="flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
+              <div className="space-y-2">
+                <h3 className="text-2xl font-bold text-slate-950">
+                  Ready to manage your status service?
+                </h3>
+                <p className="max-w-xl text-sm leading-6 text-slate-600">
+                  Sign in or register a new account to view live status events
+                  and take control of the update scheduler.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/login"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-950 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                >
+                  <LogIn className="h-4 w-4" />
+                  Sign in
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-slate-950 px-5 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2"
+                >
+                  <UserPlus className="h-4 w-4" />
+                  Create account
+                </Link>
+              </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/login"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-950 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300"
-              >
-                <LogIn className="h-4 w-4" />
-                Sign in
-              </Link>
-              <Link
-                href="/register"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-slate-950 px-5 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2"
-              >
-                <UserPlus className="h-4 w-4" />
-                Create account
-              </Link>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <footer className="border-t border-slate-200 bg-white py-8">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <div className="h-2 w-2 rounded-full bg-emerald-500" />
-            Status Manager
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-slate-600 sm:gap-6">
-            <Link href="/" className="transition hover:text-slate-950">
-              Home
-            </Link>
-            <Link href="/dashboard" className="transition hover:text-slate-950">
-              Dashboard
-            </Link>
-            <Link href="/login" className="transition hover:text-slate-950">
-              Log in
-            </Link>
-            <Link href="/register" className="transition hover:text-slate-950">
-              Register
-            </Link>
-          </div>
-
-          <p className="text-xs text-slate-500">
-            © {new Date().getFullYear()} Status Manager. All rights reserved.
-          </p>
-        </div>
-      </footer>
+      <Footer maxWidthClassName="max-w-6xl" />
     </div>
   );
 }
