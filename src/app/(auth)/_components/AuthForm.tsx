@@ -100,7 +100,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           <input
             {...register("email")}
             id="email"
-            type="email"
+            type="text"
             inputMode="email"
             autoComplete="email"
             placeholder="you@example.com"

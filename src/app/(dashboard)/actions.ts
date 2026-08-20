@@ -13,7 +13,8 @@ export type StatusSnapshot = {
 
 type StatusResponse = {
   status?: StatusSnapshot;
-  error?: unknown;
+  code?: string;
+  message?: string;
 };
 
 export type StatusActionResult =
@@ -59,8 +60,8 @@ async function updateStatus(
       return {
         success: false,
         message:
-          typeof body?.error === "string"
-            ? body.error
+          typeof body?.message === "string"
+            ? body.message
             : "We could not update the status service. Please try again.",
       };
     }

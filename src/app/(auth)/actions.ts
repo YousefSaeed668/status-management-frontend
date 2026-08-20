@@ -1,11 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import {
-  apiFetch,
-  clearSession,
-  saveSession,
-} from "@/lib/api";
+import { apiFetch, clearSession, saveSession } from "@/lib/api";
 import {
   loginSchema,
   registerSchema,
@@ -30,10 +26,9 @@ export type AuthActionState = {
   user?: AuthUser;
 };
 
-
-
 type BackendError = {
-  error?: unknown;
+  code?: string;
+  message?: string;
   details?: unknown;
 };
 
@@ -54,23 +49,26 @@ function validationErrorState(error: z.ZodError): AuthActionState {
   };
 }
 
-function backendErrorState(status: number, responseBody: unknown): AuthActionState {
+function backendErrorState(
+  status: number,
+  responseBody: unknown,
+): AuthActionState {
   const body: BackendError = isRecord(responseBody) ? responseBody : {};
 
   if (
-    status === 400 &&
-    body.error === "ValidationError" &&
-    isRecord(body.details)
+    body.code === "VALIDATION_ERROR" &&
+    isRecord(body.details) &&
+    isRecord(body.details.fields)
   ) {
     return {
       success: false,
       message: "Please correct the highlighted fields.",
-      errors: body.details as FieldErrors,
+      errors: body.details.fields as FieldErrors,
     };
   }
 
-  if (typeof body.error === "string" && (status === 401 || status === 409)) {
-    return { success: false, message: body.error };
+  if (typeof body.message === "string" && body.code) {
+    return { success: false, message: body.message };
   }
 
   return {
@@ -153,11 +151,7 @@ export async function loginAction(
 }
 
 export async function logoutAction(): Promise<void> {
-  try {
-    await apiFetch("/auth/logout", { method: "POST" });
-  } finally {
-    await clearSession();
-  }
+  await clearSession();
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
