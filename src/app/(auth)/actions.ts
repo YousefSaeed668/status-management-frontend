@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { apiFetch, clearSession, saveSession } from "@/lib/api";
 import {
@@ -122,7 +123,7 @@ async function authenticate(
   }
 
   await saveSession(body.accessToken);
-  return { success: true, user: body.user };
+  redirect("/");
 }
 
 export async function registerAction(

@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, LogIn, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -43,7 +42,6 @@ const formCopy = {
 } satisfies Record<AuthFormMode, Record<string, string>>;
 
 export function AuthForm({ mode }: { mode: AuthFormMode }) {
-  const router = useRouter();
   const copy = formCopy[mode];
   const schema = mode === "login" ? loginSchema : registerSchema;
 
@@ -70,14 +68,10 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     const action = mode === "login" ? loginAction : registerAction;
     const result = await action(values as LoginInputType & RegisterInputType);
 
-    if (!result.success) {
+    if (result && !result.success) {
       applyServerFieldErrors(result);
       toast.error(result.message ?? "Authentication failed.");
-      return;
     }
-
-    router.push("/");
-    router.refresh();
   };
 
   return (

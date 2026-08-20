@@ -9,10 +9,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import type {
-  StatusSnapshot,
-  StatusValue,
-} from "@/app/(dashboard)/actions";
+import type { StatusSnapshot, StatusValue } from "@/app/(dashboard)/actions";
 import StatusControls from "@/app/(dashboard)/_components/StatusControls";
 
 const statusStyles = {
@@ -53,21 +50,12 @@ export default function StatusDisplay() {
 
     function handleStatus(event: Event) {
       try {
-        const nextSnapshot = JSON.parse((event as MessageEvent<string>).data);
-
-        if (
-          typeof nextSnapshot === "object" &&
-          nextSnapshot !== null &&
-          (nextSnapshot.status === "pending" ||
-            nextSnapshot.status === "accepted" ||
-            nextSnapshot.status === "blocked") &&
-          typeof nextSnapshot.paused === "boolean"
-        ) {
-          setSnapshot(nextSnapshot as StatusSnapshot);
-          setIsConnected(true);
-        }
-      } catch {
-      }
+        const nextSnapshot: StatusSnapshot = JSON.parse(
+          (event as MessageEvent<string>).data,
+        );
+        setSnapshot(nextSnapshot);
+        setIsConnected(true);
+      } catch {}
     }
 
     eventSource.addEventListener("status", handleStatus);
