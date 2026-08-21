@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, Pause, Play } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ export default function StatusControls({
   statusAvailable,
   onStatusChange,
 }: StatusControlsProps) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   function handlePause() {
@@ -29,15 +31,23 @@ export default function StatusControls({
     }
 
     startTransition(async () => {
-      const result = await pauseStatusAction();
+      try {
+        const result = await pauseStatusAction();
 
-      if (!result.success) {
-        toast.error(result.message);
-        return;
+        if (!result.success) {
+          if (result.message.includes("session has expired")) {
+            router.push("/login");
+            return;
+          }
+          toast.error(result.message);
+          return;
+        }
+
+        onStatusChange(result.status);
+        toast.success("Automatic status changes paused.");
+      } catch {
+        router.push("/login");
       }
-
-      onStatusChange(result.status);
-      toast.success("Automatic status changes paused.");
     });
   }
 
@@ -47,15 +57,23 @@ export default function StatusControls({
     }
 
     startTransition(async () => {
-      const result = await resumeStatusAction();
+      try {
+        const result = await resumeStatusAction();
 
-      if (!result.success) {
-        toast.error(result.message);
-        return;
+        if (!result.success) {
+          if (result.message.includes("session has expired")) {
+            router.push("/login");
+            return;
+          }
+          toast.error(result.message);
+          return;
+        }
+
+        onStatusChange(result.status);
+        toast.success("Automatic status changes resumed.");
+      } catch {
+        router.push("/login");
       }
-
-      onStatusChange(result.status);
-      toast.success("Automatic status changes resumed.");
     });
   }
 
